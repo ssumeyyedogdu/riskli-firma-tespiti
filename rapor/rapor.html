@@ -33,8 +33,8 @@
 <body>
 
 <h1>Denetim Verisiyle Riskli Firma Tespiti:<br>Üç Makine Öğrenmesi Modelinin Karşılaştırılması</h1>
-<div class="alt">Makine Öğrenmesi Dersi — 2026–2027 Güz Dönemi Grup Projesi Raporu</div>
-<div class="bilgi">Grup üyeleri: 【DOLDURUN】 &nbsp;·&nbsp; Öğretim üyesi: 【DOLDURUN】 &nbsp;·&nbsp; Tarih: Aralık 2026</div>
+<div class="alt">Makine Öğrenmesi Dersi — 2026–2027 Güz Dönemi Projesi Raporu</div>
+<div class="bilgi">Hazırlayan: Sümeyye Doğdu &nbsp;·&nbsp; Tarih: Aralık 2026</div>
 
 <div class="ozet"><b>Özet.</b> Bu çalışmada, bir devlet denetim kurumunun firma kayıtlarından firmanın <i>riskli</i> olup olmadığını tahmin eden üç sınıflandırma modeli (K-En Yakın Komşu, Destek Vektör Makinesi, Karar Ağacı) karşılaştırılmıştır. Veri keşfi sırasında hedef değişkenin doğrudan <code>Audit_Risk&nbsp;&gt;&nbsp;1</code> kuralından üretildiği tespit edilmiş; bu sütun ve ondan türetilen 17 ara puan veri sızıntısını önlemek için çıkarılmıştır. Kalan 7 ham özellik ve 722 tekil kayıt üzerinde %70/%15/%15 katmanlı bölme, Pipeline içinde ön işleme, validation ile hiperparametre seçimi ve 5 katlı çapraz doğrulama uygulanmıştır. Test kümesinde en yüksek Macro F1 değerini Karar Ağacı (0,981) elde etmiş, onu SVM (0,962) ve KNN (0,953) izlemiştir. Önceden seçilen KNN–Karar Ağacı ikilisi için exact McNemar testi anlamlı bir fark gösterememiştir (p&nbsp;=&nbsp;0,375).</div>
 
@@ -130,7 +130,7 @@
 <p><b>Gelecek çalışmalar:</b> Denetim sonunda gerçekten hile bulunup bulunmadığını gösteren bir etiketle çalışmak; firma kimliği içeren verilerde grup bazlı bölme (<code>GroupKFold</code>) uygulamak; yöntemi Türkiye'deki Sayıştay denetimlerinden elde edilebilecek verilerle ya da Polonya ve Tayvan şirket iflas verileri gibi başka ülkelerin firma risk verileriyle tekrarlamak; Random Forest gibi topluluk modellerini karşılaştırmaya eklemek.</p>
 
 <h2>8. Sonuç</h2>
-<p>Sızıntılı sütunlar dürüstçe çıkarıldıktan sonra bile denetim kayıtlarının yedi ham özelliği, firma riskini yüksek başarıyla (test Macro F1: 0,95–0,98) tahmin etmeye yetmektedir. Testte en iyi sonucu veren ve en az riskli firmayı kaçıran model Karar Ağacı olmuştur; ancak bu üstünlük mevcut test büyüklüğüyle istatistiksel olarak kanıtlanamamıştır. Validation'da kusursuz görünen KNN'in testte en düşük skoru alması, tek bir küçük validation kümesine güvenmenin riskini ve çapraz doğrulamanın önemini göstermektedir. Tüm deney adımları, kodları ve çıktılarıyla birlikte ekteki Jupyter Notebook'ta (<code>ML_Donem_Projesi.ipynb</code>) tekrar üretilebilir biçimde sunulmuştur. Grup içi iş bölümü <code>is_bolumu.md</code> dosyasında verilmiştir.</p>
+<p>Sızıntılı sütunlar dürüstçe çıkarıldıktan sonra bile denetim kayıtlarının yedi ham özelliği, firma riskini yüksek başarıyla (test Macro F1: 0,95–0,98) tahmin etmeye yetmektedir. Testte en iyi sonucu veren ve en az riskli firmayı kaçıran model Karar Ağacı olmuştur; ancak bu üstünlük mevcut test büyüklüğüyle istatistiksel olarak kanıtlanamamıştır. Validation'da kusursuz görünen KNN'in testte en düşük skoru alması, tek bir küçük validation kümesine güvenmenin riskini ve çapraz doğrulamanın önemini göstermektedir. Tüm deney adımları, kodları ve çıktılarıyla birlikte ekteki Jupyter Notebook'ta (<code>ML_Donem_Projesi.ipynb</code>) tekrar üretilebilir biçimde sunulmuştur. İş bölümü <code>is_bolumu.md</code> dosyasında verilmiştir.</p>
 
 <h2>Kaynakça</h2>
 <ol class="kaynak">

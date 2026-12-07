@@ -1,13 +1,10 @@
 # Denetim Verisiyle Riskli Firma Tespiti — ML Dönem Projesi
 
-Makine Öğrenmesi dersi 2026–2027 Güz dönemi grup projesi.
+Makine Öğrenmesi dersi 2026–2027 Güz dönemi projesi.
 Üç sınıflandırma algoritmasının (KNN, SVM, Karar Ağacı) aynı veri üzerinde karşılaştırılması.
 
-## Grup üyeleri
-| Ad Soyad | Öğrenci No |
-|---|---|
-| 【DOLDURUN】 | 【DOLDURUN】 |
-| 【DOLDURUN】 | 【DOLDURUN】 |
+## Hazırlayan
+Sümeyye Doğdu
 
 ## Veri seti
 - **Ad:** Audit Data — Hooda, N. (2018)
@@ -24,7 +21,7 @@ riskli-firma-tespiti/
 ├── ML_Donem_Projesi.ipynb   ← TESLİM EDİLEN ANA DOSYA (çalıştırılmış, tüm çıktılarıyla)
 ├── README.md
 ├── requirements.txt
-├── is_bolumu.md             ← grup içi iş bölümü tablosu
+├── is_bolumu.md             ← iş bölümü tablosu
 ├── rapor/rapor.pdf          ← 4–6 sayfalık rapor (kaynağı: rapor/rapor.html)
 └── veri/
     ├── audit_data.zip       ← UCI'den indirilen orijinal paket
