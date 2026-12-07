@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Riskli Firma Tespiti - ML Dönem Projesi Raporu</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 18mm 18mm; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.38; color: #111; margin: 0; }
+  h1 { font-size: 16pt; text-align: center; margin: 0 0 4px; }
+  .alt { text-align: center; font-size: 10.5pt; margin-bottom: 2px; }
+  .bilgi { text-align: center; font-size: 10pt; color: #333; margin: 6px 0 12px; }
+  h2 { font-size: 12.5pt; margin: 14px 0 5px; border-bottom: 1px solid #999; padding-bottom: 2px; }
+  h3 { font-size: 11pt; margin: 9px 0 3px; }
+  p { margin: 4px 0 6px; text-align: justify; }
+  ul { margin: 3px 0 6px 0; padding-left: 20px; }
+  li { margin: 1px 0; text-align: justify; }
+  table { border-collapse: collapse; margin: 6px auto 8px; font-size: 9.8pt; }
+  th, td { border: 1px solid #888; padding: 2.5px 7px; text-align: center; }
+  th { background: #eee; }
+  td.sol, th.sol { text-align: left; }
+  .baslik { font-size: 9.5pt; text-align: center; margin: 2px 0 10px; font-style: italic; }
+  figure { margin: 6px 0 4px; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 9.5pt; font-style: italic; margin-top: 2px; }
+  .ozet { border: 1px solid #aaa; padding: 6px 10px; font-size: 10.3pt; background: #fafafa; }
+  .kucuk { font-size: 9.8pt; }
+  b.vurgu { color: #000; }
+  .kaynak li { font-size: 9.8pt; margin-bottom: 2px; text-align: left; }
+  .sayfa-kir { page-break-before: always; }
+  table, .ozet { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>Denetim Verisiyle Riskli Firma Tespiti:<br>Üç Makine Öğrenmesi Modelinin Karşılaştırılması</h1>
+<div class="alt">Makine Öğrenmesi Dersi — 2026–2027 Güz Dönemi Grup Projesi Raporu</div>
+<div class="bilgi">Grup üyeleri: 【DOLDURUN】 &nbsp;·&nbsp; Öğretim üyesi: 【DOLDURUN】 &nbsp;·&nbsp; Tarih: Aralık 2026</div>
+
+<div class="ozet"><b>Özet.</b> Bu çalışmada, bir devlet denetim kurumunun firma kayıtlarından firmanın <i>riskli</i> olup olmadığını tahmin eden üç sınıflandırma modeli (K-En Yakın Komşu, Destek Vektör Makinesi, Karar Ağacı) karşılaştırılmıştır. Veri keşfi sırasında hedef değişkenin doğrudan <code>Audit_Risk&nbsp;&gt;&nbsp;1</code> kuralından üretildiği tespit edilmiş; bu sütun ve ondan türetilen 17 ara puan veri sızıntısını önlemek için çıkarılmıştır. Kalan 7 ham özellik ve 722 tekil kayıt üzerinde %70/%15/%15 katmanlı bölme, Pipeline içinde ön işleme, validation ile hiperparametre seçimi ve 5 katlı çapraz doğrulama uygulanmıştır. Test kümesinde en yüksek Macro F1 değerini Karar Ağacı (0,981) elde etmiş, onu SVM (0,962) ve KNN (0,953) izlemiştir. Önceden seçilen KNN–Karar Ağacı ikilisi için exact McNemar testi anlamlı bir fark gösterememiştir (p&nbsp;=&nbsp;0,375).</div>
+
+<h2>1. Problem Tanımı</h2>
+<p>Devlet kaynaklarıyla iş yapan firmaların denetlenmesi, sınırlı sayıda denetçiyle çok sayıda firmanın incelenmesini gerektirir. Hangi firmanın daha riskli olduğunu denetimden <i>önce</i> tahmin edebilmek, denetim kaynaklarının öncelikle bu firmalara ayrılmasını sağlar. Bu çalışmada problem, firmanın denetim kayıtlarındaki sayısal bilgilerden <b>riskli (1)</b> veya <b>risksiz (0)</b> olduğunu öngören <b>iki sınıflı bir sınıflandırma problemi</b> olarak tanımlanmıştır. Amaç yalnızca yüksek doğruluk elde etmek değil; test verisini koruyan, veri sızıntısı içermeyen ve tekrar üretilebilen bir deney süreciyle üç farklı algoritmayı bilimsel olarak karşılaştırmaktır.</p>
+
+<h2>2. Veri Seti</h2>
+<p>Çalışmada UCI Machine Learning Repository'de yayımlanan <b>Audit Data</b> veri seti kullanılmıştır (Hooda, 2018; <span class="kucuk">https://archive.ics.uci.edu/dataset/475/audit+data</span>; lisans: CC BY 4.0). Veri, Hindistan'daki devlet denetim kurumunun 14 farklı sektörde (tarım, sulama, ormancılık, hayvancılık, kamu sağlığı vb.) faaliyet gösteren firmalara ait kayıtlarından derlenmiştir. Gerçek denetim kayıtları genellikle gizli tutulduğundan, kamuya açık ve hakemli bir yayına dayanan bu veri seti alanında nadir bir örnektir. Pakette iki dosya bulunmaktadır; etiketinin nasıl üretildiği doğrulanabildiği için <code>audit_risk.csv</code> (776 satır, 27 sütun) kullanılmıştır. Diğer dosya <code>trial.csv</code> farklı bir puanlama şeması içermekte ve etiketi bu dosyayla yalnızca %77 örtüşmektedir.</p>
+<table>
+<tr><th class="sol">Özellik</th><th class="sol">Anlamı</th></tr>
+<tr><td class="sol">Sector_score</td><td class="sol">Firmanın sektörünün tarihsel risk puanı</td></tr>
+<tr><td class="sol">PARA_A / PARA_B</td><td class="sol">Planlı / plansız harcama raporlarında bulunan tutarsızlık tutarı</td></tr>
+<tr><td class="sol">numbers</td><td class="sol">Geçmiş tutarsızlık puanı</td></tr>
+<tr><td class="sol">Money_Value</td><td class="sol">Geçmiş denetimlerde yanlış beyan edilen tutar</td></tr>
+<tr><td class="sol">District_Loss / History</td><td class="sol">İlçenin ve firmanın son 10 yıldaki kayıp geçmişi</td></tr>
+<tr><td class="sol"><b>Risk (hedef)</b></td><td class="sol">1 = riskli firma, 0 = risksiz firma</td></tr>
+</table>
+<div class="baslik">Tablo 1. Modelde kullanılan özellikler ve hedef değişken.</div>
+
+<h2>3. Veri Keşfi (EDA)</h2>
+<p>Ham veride firmaların %60,7'si (471) risksiz, %39,3'ü (305) risklidir; sınıflar <b>hafif dengesizdir</b>. Yalnızca <code>Money_Value</code> sütununda bir eksik değer vardır ve 13 satır birebir tekrar etmektedir. Özelliklerin dağılımları çok sağa çarpıktır: örneğin <code>PARA_A</code> değerlerinin çoğu sıfıra yakınken birkaç firmada 85'e kadar çıkmaktadır. Şekil 1, riskli firmalarda bu tutarsızlığın belirgin biçimde yüksek olduğunu göstermektedir. Korelasyon analizinde hedefle en güçlü ilişkiyi <code>PARA_A</code>, <code>Money_Value</code> ve <code>District_Loss</code> göstermiştir.</p>
+<figure><img src="sekiller/sekil2.png" style="width:88%"><figcaption>Şekil 1. PARA_A histogramı (solda) ve sınıflara göre logaritmik kutu grafiği (sağda).</figcaption></figure>
+<p>Veri setinin iki temel zorluğu tespit edilmiştir: (1) <b>ölçek farkı ve aykırı değerler</b> (<code>Money_Value</code> 0–935, <code>Sector_score</code> 1,85–59,85 aralığında); bu durum mesafeye dayalı KNN ve SVM modellerini etkileyeceğinden standartlaştırma gerektirir; (2) <b>hafif sınıf dengesizliği</b>; bu nedenle ana ölçüt olarak Macro F1 seçilmiş ve katmanlı (stratified) bölme kullanılmıştır.</p>
+
+<h3>3.1 Veri sızıntısı analizi</h3>
+<p>Veri kaynağına göre <code>Score_*</code>, <code>Risk_*</code>, <code>Inherent_Risk</code>, <code>CONTROL_RISK</code>, <code>Detection_Risk</code> ve <code>Audit_Risk</code> sütunları, ham değerlerden denetçi formülüyle hesaplanmış ara puanlardır. Yapılan kontrolde <b><code>Audit_Risk&nbsp;&gt;&nbsp;1</code> kuralının hedef etiketi %100 oranında birebir verdiği</b> görülmüştür. Bu sütunlar modele verilseydi her model gerçek bir öğrenme olmaksızın %100 başarı gösterecekti; üstelik bu puanlar gerçek hayatta denetimin sonunda hesaplandığından tahmin anında mevcut değildir. Bu nedenle 17 türetilmiş sütun, kimlik niteliğindeki <code>LOCATION_ID</code> (45 farklı yer kodu) ve satırların %99,7'sinde <code>PARA_A&nbsp;+&nbsp;PARA_B</code> toplamına eşit olan <code>TOTAL</code> sütunu çıkarılmıştır. Kalan 7 özellik üzerinden yapılan tekrar kontrolünde 54 satırın birebir aynı olduğu (ve hiçbirinin çelişkili etiket taşımadığı) görülmüş, bu satırlar <b>veri bölünmeden önce</b> silinmiştir. Sonuçta 722 firma (419 risksiz, 303 riskli) ve 7 özellik kalmıştır.</p>
+
+<h2>4. Yöntem</h2>
+<h3>4.1 Veri bölme</h3>
+<p>Veri bir kez, <code>random_state=42</code> ile ve sınıf oranları korunarak bölünmüştür: önce %15 test ayrılmış, kalan kısımdan toplamın %15'i kadar validation ayrılmıştır. Tüm modeller aynı bölümleri kullanmıştır. Test kümesi yalnızca en sondaki değerlendirmede bir kez kullanılmıştır.</p>
+<table>
+<tr><th>Bölüm</th><th>Satır</th><th>Risksiz (0)</th><th>Riskli (1)</th><th>Riskli oranı</th></tr>
+<tr><td>Train</td><td>504</td><td>293</td><td>211</td><td>%41,9</td></tr>
+<tr><td>Validation</td><td>109</td><td>63</td><td>46</td><td>%42,2</td></tr>
+<tr><td>Test</td><td>109</td><td>63</td><td>46</td><td>%42,2</td></tr>
+</table>
+<div class="baslik">Tablo 2. Katmanlı %70/%15/%15 bölmenin sınıf dağılımları.</div>
+
+<h3>4.2 Ön işleme</h3>
+<p>Eksik değer, dağılımın çarpıklığı nedeniyle ortalama yerine <b>medyan</b> ile doldurulmuş (<code>SimpleImputer</code>), ardından tüm özellikler <code>StandardScaler</code> ile standartlaştırılmıştır. Tüm özellikler sayısal olduğundan kategorik kodlamaya gerek duyulmamıştır. Bu adımlar modelle birlikte tek bir scikit-learn <code>Pipeline</code> içinde kurulmuştur; böylece medyan, ortalama ve standart sapma gibi parametreler yalnızca ilgili eğitim kümesinden öğrenilmiş, validation ve test verisine yalnızca dönüşüm uygulanmıştır. Çapraz doğrulamada da bu parametreler her katlamada yeniden öğrenilmiştir.</p>
+
+<h3>4.3 Modeller ve hiperparametre seçimi</h3>
+<p>Birbirinden farklı öğrenme mantıklarına sahip üç algoritma seçilmiştir: örnek tabanlı <b>KNN</b>, en geniş marjlı ayırıcıyı arayan <b>SVM</b> (RBF çekirdek) ve eşik kurallarıyla dallanan <b>Karar Ağacı</b>. Modeller önce varsayılan ayarlarla eğitilmiş, ardından her biri için üç ayar validation kümesinde Macro F1 ile karşılaştırılmıştır. Deneyden önce belirlenen eşitlik kuralına göre, aynı skoru alan ayarlardan varsayılan olan korunmuştur.</p>
+<table>
+<tr><th>Model</th><th>Denenen ayar → Validation Macro F1</th><th>Seçilen</th></tr>
+<tr><td>KNN</td><td>k=5: <b>1,000</b> · k=3: 1,000 · k=9: 0,991</td><td>k=5</td></tr>
+<tr><td>SVM</td><td>C=1: 0,942 · C=0,1: 0,923 · C=10: <b>0,972</b></td><td>C=10</td></tr>
+<tr><td>Karar Ağacı</td><td>max_depth=None: <b>0,991</b> · 3: 0,962 · 5: 0,991</td><td>None</td></tr>
+</table>
+<div class="baslik">Tablo 3. Hiperparametre denemeleri (her satırda ilk ayar varsayılandır).</div>
+<p>Yalnızca SVM'de ayar değişikliği iyileşme sağlamış (+0,03); KNN ve Karar Ağacında varsayılan ayarlar zaten en yüksek skoru vermiştir.</p>
+
+<h3>4.4 Çapraz doğrulama, son eğitim ve istatistiksel test</h3>
+<p>Sabitlenen ayarların kararlılığı, yalnızca Train kümesi üzerinde <code>StratifiedKFold(n_splits=5, shuffle=True, random_state=42)</code> ile incelenmiştir. Ardından üç model Train + Validation birleşik verisiyle (613 firma) baştan eğitilmiş ve test kümesinde bir kez değerlendirilmiştir. McNemar testinde karşılaştırılacak iki model, test sonuçları görülmeden önce validation Macro F1 sıralamasına göre (KNN ve Karar Ağacı) sabitlenmiş; <code>statsmodels</code> ile exact McNemar testi uygulanmıştır.</p>
+
+<h2>5. Bulgular</h2>
+<h3>5.1 Çapraz doğrulama</h3>
+<table>
+<tr><th>Model</th><th>Fold 1</th><th>Fold 2</th><th>Fold 3</th><th>Fold 4</th><th>Fold 5</th><th>Ort. ± std</th></tr>
+<tr><td>KNN</td><td>0,949</td><td>0,948</td><td>0,875</td><td>0,937</td><td>0,959</td><td>0,934 ± 0,030</td></tr>
+<tr><td>SVM</td><td>0,959</td><td>0,990</td><td>0,916</td><td>0,959</td><td>0,959</td><td><b>0,957 ± 0,023</b></td></tr>
+<tr><td>Karar Ağacı</td><td>0,990</td><td>0,949</td><td>0,938</td><td>0,949</td><td>0,939</td><td>0,953 ± 0,019</td></tr>
+</table>
+<div class="baslik">Tablo 4. Train kümesi üzerinde 5 katlı çapraz doğrulama Macro F1 skorları.</div>
+<p>Validation kümesinde kusursuz görünen KNN, çapraz doğrulamada en düşük ortalamaya ve en yüksek değişkenliğe sahiptir (Fold 3'te 0,875). Bu, 109 örnekli tek bir validation kümesinin şansa bağlı olarak iyimser sonuç verebileceğini göstermektedir. En tutarlı model, en düşük standart sapmayla Karar Ağacıdır.</p>
+
+<h3>5.2 Test sonuçları</h3>
+<table>
+<tr><th>Model</th><th>Accuracy</th><th>Macro Precision</th><th>Macro Recall</th><th>Macro F1</th><th>Kaçırılan riskli (YN)</th><th>Yanlış alarm (YP)</th></tr>
+<tr><td>KNN (k=5)</td><td>0,954</td><td>0,958</td><td>0,949</td><td>0,953</td><td>4</td><td>1</td></tr>
+<tr><td>SVM (C=10)</td><td>0,963</td><td>0,970</td><td>0,957</td><td>0,962</td><td>4</td><td>0</td></tr>
+<tr><td><b>Karar Ağacı</b></td><td><b>0,982</b></td><td><b>0,981</b></td><td><b>0,981</b></td><td><b>0,981</b></td><td><b>1</b></td><td>1</td></tr>
+</table>
+<div class="baslik">Tablo 5. Test kümesi (109 firma) sonuçları.</div>
+<figure><img src="sekiller/sekil5.png" style="width:96%"><figcaption>Şekil 2. Test kümesinde üç modelin karışıklık matrisleri (Confusion Matrix).</figcaption></figure>
+<p>Test kümesindeki firmaların %58'i risksizdir; her firmaya "risksiz" diyen bir model %58 accuracy alırken Macro F1 değeri yalnızca 0,37 olur. Bu nedenle Macro F1, sınıflardan birini göz ardı eden modelleri ayırt etmede accuracy'den daha güvenilirdir.</p>
+
+<h3>5.3 McNemar testi</h3>
+<p>KNN ve Karar Ağacının test tahminleri karşılaştırıldığında, iki modelin 103 firmada birlikte doğru, 1 firmada birlikte yanlış olduğu görülmüştür. Yalnızca KNN'in doğru bildiği firma sayısı <b>b&nbsp;=&nbsp;1</b>, yalnızca Karar Ağacının doğru bildiği firma sayısı <b>c&nbsp;=&nbsp;4</b>'tür. Exact McNemar testi <b>p&nbsp;=&nbsp;0,375</b> vermiştir (p&nbsp;≥&nbsp;0,05).</p>
+
+<h2>6. Tartışma</h2>
+<ul>
+<li><b>En iyi model:</b> Validation'da en iyi KNN (1,000) iken testte en iyi Karar Ağacı (0,981) olmuştur. Hedef etiket, denetçilerin eşik değerlerine dayalı bir formülüyle üretildiğinden, "özellik &gt; eşik" sorularıyla çalışan karar ağacının bu kuralı ham verilerden en doğal biçimde yeniden öğrenebildiği düşünülmektedir. Ayrıca kurallarının okunabilir olması, modeli denetçilere açıklamayı kolaylaştırır.</li>
+<li><b>Varsayılan ve optimize ayarlar:</b> Ayar araması yalnızca SVM'i belirgin biçimde iyileştirmiştir; diğer iki modelde iyileşme olmaması, varsayılan ayarların bu veri için zaten uygun olduğunu göstermektedir.</li>
+<li><b>CV ile test farkı:</b> CV yalnızca Train verisiyle (504 firma), son modeller ise daha büyük birleşik veriyle (613 firma) eğitilmiştir. Ayrıca test kümesi küçüktür (tek hata skoru yaklaşık 0,01 değiştirir) ve tek bir rastgele örneklemi temsil eder; bu nedenle iki değerin birebir aynı olması beklenmez.</li>
+<li><b>Hata türleri:</b> Üç modelde de baskın hata, riskli bir firmanın risksiz olarak tahmin edilmesidir (yanlış negatif). Denetim bağlamında bu, riskli bir firmanın denetimsiz kalması anlamına geldiğinden en maliyetli hatadır. Karar Ağacı bu hatayı yalnızca bir kez yapmıştır.</li>
+<li><b>İstatistiksel anlamlılık:</b> Karar Ağacının accuracy'si KNN'den 2,8 puan yüksektir ve iki modelin ayrıştığı beş firmanın dördünde haklı çıkmıştır; ancak p&nbsp;=&nbsp;0,375 ile bu fark istatistiksel olarak gösterilememiştir. Bu sonuç iki modelin eşit olduğunu kanıtlamaz; yalnızca beş anlaşmazlık örneğiyle testin gücünün düşük olduğunu gösterir. McNemar testinin accuracy farkını, Macro F1'in ise sınıf bazlı dengeyi ölçtüğü ve iki ölçütün aynı şeyi ifade etmediği unutulmamalıdır.</li>
+<li><b>Hata örnekleri:</b> (i) Üç modelin de yanıldığı bir riskli firmanın orijinal <code>Audit_Risk</code> değeri 1,027'dir; karar sınırının (1) yalnızca 0,027 üzerindedir ve ham değerleri iki sınıfın medyanları arasındadır. (ii–iii) KNN ve SVM'in yanılıp Karar Ağacının bildiği iki riskli firmada <code>PARA_A</code> ve <code>PARA_B</code> düşük, yalnızca <code>Money_Value</code> yüksektir (16,09 ve 10,98). Mesafeye dayalı modeller bu firmaları diğer özellikleri benzeyen risksiz komşularının yanına yerleştirirken, karar ağacı tek bir özellikteki eşiği yakalayabilmiştir.</li>
+</ul>
+
+<h2>7. Sınırlılıklar ve Gelecek Çalışmalar</h2>
+<p><b>Sınırlılıklar:</b> (1) Veri küçüktür (722 firma, 109 test örneği); bu durum istatistiksel testlerin gücünü sınırlar. (2) Etiket bir denetçi formülünden üretildiği için modeller gerçek hileyi değil, bu formülü yeniden keşfetmeyi öğrenmektedir; yüksek skorların bir nedeni budur. (3) Firma kimliği bulunmadığından aynı firmanın farklı kayıtları ayırt edilememekte, yalnızca birebir aynı satırlar silinebilmektedir. (4) Veri tek bir ülkenin tek bir denetim kurumundan gelmektedir; başka ülkelere genellenebilirliği bilinmemektedir.</p>
+<p><b>Gelecek çalışmalar:</b> Denetim sonunda gerçekten hile bulunup bulunmadığını gösteren bir etiketle çalışmak; firma kimliği içeren verilerde grup bazlı bölme (<code>GroupKFold</code>) uygulamak; yöntemi Türkiye'deki Sayıştay denetimlerinden elde edilebilecek verilerle ya da Polonya ve Tayvan şirket iflas verileri gibi başka ülkelerin firma risk verileriyle tekrarlamak; Random Forest gibi topluluk modellerini karşılaştırmaya eklemek.</p>
+
+<h2>8. Sonuç</h2>
+<p>Sızıntılı sütunlar dürüstçe çıkarıldıktan sonra bile denetim kayıtlarının yedi ham özelliği, firma riskini yüksek başarıyla (test Macro F1: 0,95–0,98) tahmin etmeye yetmektedir. Testte en iyi sonucu veren ve en az riskli firmayı kaçıran model Karar Ağacı olmuştur; ancak bu üstünlük mevcut test büyüklüğüyle istatistiksel olarak kanıtlanamamıştır. Validation'da kusursuz görünen KNN'in testte en düşük skoru alması, tek bir küçük validation kümesine güvenmenin riskini ve çapraz doğrulamanın önemini göstermektedir. Tüm deney adımları, kodları ve çıktılarıyla birlikte ekteki Jupyter Notebook'ta (<code>ML_Donem_Projesi.ipynb</code>) tekrar üretilebilir biçimde sunulmuştur. Grup içi iş bölümü <code>is_bolumu.md</code> dosyasında verilmiştir.</p>
+
+<h2>Kaynakça</h2>
+<ol class="kaynak">
+<li>Hooda, N. (2018). <i>Audit Data</i> [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5930Q (Lisans: CC BY 4.0)</li>
+<li>Hooda, N., Bawa, S., &amp; Rana, P. S. (2018). Fraudulent firm classification: A case study of an external audit. <i>Applied Artificial Intelligence</i>, 32(1), 48–64.</li>
+<li>Pedregosa, F. ve ark. (2011). Scikit-learn: Machine learning in Python. <i>Journal of Machine Learning Research</i>, 12, 2825–2830.</li>
+<li>Seabold, S., &amp; Perktold, J. (2010). Statsmodels: Econometric and statistical modeling with Python. <i>Proceedings of the 9th Python in Science Conference</i>.</li>
+<li>McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. <i>Psychometrika</i>, 12(2), 153–157.</li>
+<li>scikit-learn. Common pitfalls and recommended practices. https://scikit-learn.org/stable/common_pitfalls.html</li>
+</ol>
+
+</body>
+</html>
