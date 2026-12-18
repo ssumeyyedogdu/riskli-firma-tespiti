@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+sunum_konusma.md
+notebook_olustur.py
+jupyter_sunum_konusma.md
